@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👨‍👩‍👧‍👦 VOTING FAMILY</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#141e30,#243b55);
+    color:white;
+    padding:15px;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:15px;
+}
+
+h1,h2{
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    margin-top:10px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    margin-top:8px;
+}
+
+.vote{
+    background:#00e5ff;
+}
+
+.auto{
+    background:#ff9800;
+}
+
+.stop{
+    background:#f44336;
+    color:white;
+}
+
+.reset{
+    background:#9c27b0;
+    color:white;
+}
+
+.member{
+    background:rgba(0,0,0,0.25);
+    border-radius:12px;
+    padding:12px;
+    margin-top:10px;
+    position:relative;
+    overflow:hidden;
+}
+
+.bar{
+    height:10px;
+    background:#333;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:6px;
+}
+
+.fill{
+    height:100%;
+    background:linear-gradient(90deg,#00e5ff,#00ff95);
+}
+
+.podium{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:10px;
+    margin-top:10px;
+}
+
+.podium-box{
+    flex:1;
+    text-align:center;
+    font-weight:bold;
+    border-radius:12px 12px 0 0;
+    padding:10px;
+}
+
+.first{
+    background:gold;
+    color:black;
+    height:140px;
+}
+
+.second{
+    background:silver;
+    color:black;
+    height:110px;
+}
+
+.third{
+    background:#cd7f32;
+    color:white;
+    height:90px;
+}
+
+.rank-item{
+    padding:8px;
+    margin-top:5px;
+    border-radius:8px;
+    background:rgba(255,255,255,0.05);
+}
+
+.crown{
+    font-size:22px;
+}
+
+.plus{
+    position:absolute;
+    right:15px;
+    top:10px;
+    color:#00ff95;
+    font-weight:bold;
+    animation:fly 1s forwards;
+}
+
+@keyframes fly{
+    from{
+        opacity:1;
+        transform:translateY(0);
+    }
+    to{
+        opacity:0;
+        transform:translateY(-35px);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h1>👨‍👩‍👧‍👦 VOTING SEX FAMILY</h1>
+<p style="text-align:center;">
+Vote anggota keluarga paling SEX 😎🔥
+</p>
+</div>
+
+<!-- PODIUM -->
+<div class="card">
+<h2>🥇🥈🥉 PODIUM</h2>
+<div id="podium"></div>
+</div>
+
+<!-- RANKING -->
+<div class="card">
+<h2>🏆 RANKING</h2>
+<div id="ranking"></div>
+</div>
+
+<!-- TOTAL -->
+<div class="card">
+<h2>📊 TOTAL VOTE</h2>
+<div id="totalVote"></div>
+</div>
+
+<!-- SEARCH -->
+<div class="card">
+<input
+type="text"
+id="search"
+placeholder="🔍 Cari anggota keluarga..."
+onkeyup="render()">
+</div>
+
+<!-- CONTROL -->
+<div class="card">
+<button class="auto" onclick="startAuto()">
+✅ START AUTO VOTE
+</button>
+
+<button class="stop" onclick="stopAuto()">
+⛔ STOP AUTO VOTE
+</button>
+
+<button class="reset" onclick="resetVote()">
+🔄 RESET SEMUA VOTE
+</button>
+</div>
+
+<!-- MEMBER -->
+<div class="card">
+<h2>👨‍👩‍👧‍👦 DAFTAR PESERTA</h2>
+<div id="members"></div>
+</div>
+
+<script>
+
+let family = {
+"EEN AND YUYUN FAMILY":0,
+"YATI AND AHMAD FAMILY":0,
+"DIAH AND MULYONO FAMILY":0,
+"FURQON AND PURWANTI FAMILY":0,
+"SARNO AND PUJI RAHAYU FAMILY":0,
+"ADI AND CICILIA FAMILY":0,
+"SASETYO AND DEWI FAMILY":0,
+"AWAL AND FITRI FAMILY":0,
+"ICHWAN AND TARI FAMILY":0,
+"SUDAR AND DINI FAMILY":0,
+"MUFTI AND ARUM FAMILY":0,
+"ERWIN AND YULI FAMILY":0,
+"DENNY AND CHRISTA FAMILY":0,
+"IWAN AND YENI FAMILY":0,
+"Z MUTTAQIN AND ERNA FAMILY":0,
+"ZUHRI AND VIVIN FAMILY":0,
+"DAYATIMAN AND NIA FAMILY":0,
+"TRI FAMILY":0,
+"SYARAFINA FAMILY":0,
+};
+
+let saved = localStorage.getItem("familyWarV3");
+
+if(saved){
+    family = JSON.parse(saved);
+}
+
+let auto = null;
+
+function save(){
+    localStorage.setItem(
+        "familyWarV3",
+        JSON.stringify(family)
+    );
+}
+
+function vote(name){
+
+    family[name]++;
+
+    save();
+
+    showPlus(name);
+
+    render();
+}
+
+function showPlus(name){
+
+    let box =
+    document.getElementById(
+        "member-"+name
+    );
+
+    if(!box) return;
+
+    let plus =
+    document.createElement("div");
+
+    plus.className = "plus";
+    plus.innerText = "+1";
+
+    box.appendChild(plus);
+
+    setTimeout(()=>{
+        plus.remove();
+    },1000);
+}
+
+function render(){
+
+    let keyword =
+    document.getElementById("search")
+    .value
+    .toLowerCase();
+
+    let sorted =
+    Object.entries(family)
+    .sort((a,b)=>b[1]-a[1]);
+
+    let max =
+    Math.max(...Object.values(family),1);
+
+    /* PODIUM */
+
+    let podium = sorted.slice(0,3);
+
+    document.getElementById("podium")
+    .innerHTML = `
+    <div class="podium">
+
+        <div class="podium-box second">
+            🥈<br>
+            ${podium[1]?.[0] || "-"}<br>
+            ${podium[1]?.[1] || 0}
+        </div>
+
+        <div class="podium-box first">
+            <div class="crown">👑</div>
+            ${podium[0]?.[0] || "-"}<br>
+            ${podium[0]?.[1] || 0}
+        </div>
+
+        <div class="podium-box third">
+            🥉<br>
+            ${podium[2]?.[0] || "-"}<br>
+            ${podium[2]?.[1] || 0}
+        </div>
+
+    </div>
+    `;
+
+    /* RANKING */
+
+    let rankingHTML = "";
+
+    sorted.forEach((x,i)=>{
+
+        rankingHTML += `
+        <div class="rank-item">
+        ${i+1}. ${x[0]} - ${x[1]} vote
+        </div>
+        `;
+    });
+
+    document.getElementById("ranking")
+    .innerHTML = rankingHTML;
+
+    /* TOTAL */
+
+    let total =
+    Object.values(family)
+    .reduce((a,b)=>a+b,0);
+
+    document.getElementById("totalVote")
+    .innerHTML =
+    `<h2>${total} Vote</h2>`;
+
+    /* MEMBER */
+
+    let html = "";
+
+    for(let name in family){
+
+        if(
+            !name.toLowerCase()
+            .includes(keyword)
+        ) continue;
+
+        let width =
+        (family[name]/max)*100;
+
+        html += `
+        <div class="member"
+             id="member-${name}">
+
+            <b>${name}</b><br>
+            📊 ${family[name]} vote
+
+            <div class="bar">
+                <div class="fill"
+                style="width:${width}%">
+                </div>
+            </div>
+
+            <button
+            class="vote"
+            onclick="vote('${name}')">
+            🔥 Vote +1
+            </button>
+
+        </div>
+        `;
+    }
+
+    document.getElementById("members")
+    .innerHTML = html;
+}
+
+function startAuto(){
+
+    if(auto) return;
+
+    auto = setInterval(()=>{
+
+        let keys =
+        Object.keys(family);
+
+        let random =
+        keys[
+            Math.floor(
+            Math.random()*keys.length
+            )
+        ];
+
+        family[random] +=
+        Math.floor(
+        Math.random()*3
+        ) + 1;
+
+        save();
+        render();
+
+    },700);
+}
+
+function stopAuto(){
+
+    clearInterval(auto);
+    auto = null;
+}
+
+function resetVote(){
+
+    if(
+      !confirm(
+      "Reset semua vote?"
+      )
+    ) return;
+
+    for(let name in family){
+        family[name]=0;
+    }
+
+    save();
+    render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
